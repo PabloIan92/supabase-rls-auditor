@@ -1,0 +1,44 @@
+name: 'Supabase RLS Guard Auditor'
+description: 'Static audit for Supabase SQL migrations (missing RLS, permissive policies, SECURITY DEFINER search_path, exposed secrets).'
+author: 'PabloIan92'
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  path:
+    description: 'Directory containing SQL migrations and frontend files to audit'
+    required: false
+    default: '.'
+  fail-on:
+    description: 'Minimum severity that fails the CI step (critical, high, or none)'
+    required: false
+    default: 'critical'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: Run Supabase RLS Auditor
+      shell: bash
+      env:
+        AUDIT_PATH: ${{ inputs.path }}
+        AUDIT_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        set -euo pipefail
+        REPORT_FILE="$(mktemp)"
+        set +e
+        PYTHONPATH="${GITHUB_ACTION_PATH}" python3 -m auditor.cli "${AUDIT_PATH}" --format md --fail-on "${AUDIT_FAIL_ON}" | tee "${REPORT_FILE}"
+        EXIT_CODE=${PIPESTATUS[0]}
+        set -e
+        {
+          cat "${REPORT_FILE}"
+          echo ""
+          echo "---"
+          echo "_Audited by [Supabase RLS Guard](https://pabloian92.github.io/supabase-rls-auditor/) · [Pro CI Pack](https://pablian.gumroad.com/l/scdaox)_"
+        } >> "${GITHUB_STEP_SUMMARY}"
+        exit "${EXIT_CODE}"

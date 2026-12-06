@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Supabase RLS Guard — In-Browser Zero-Credentials SQL Security Auditor">
+  <rect width="1200" height="630" fill="#0B0F14"/>
+  <rect x="44" y="44" width="1112" height="542" rx="16" fill="#11161E" stroke="#243040" stroke-width="2"/>
+  <rect x="84" y="88" width="44" height="44" rx="10" fill="rgba(56,189,248,0.12)" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="106" y="117" text-anchor="middle" font-family="monospace" font-size="20" font-weight="700" fill="#38BDF8">RL</text>
+  <text x="144" y="118" font-family="system-ui, sans-serif" font-size="24" font-weight="700" fill="#E6EDF3">Supabase RLS Guard</text>
+  <rect x="810" y="92" width="306" height="36" rx="18" fill="rgba(16,185,129,0.12)" stroke="rgba(16,185,129,0.35)"/>
+  <circle cx="832" cy="110" r="5" fill="#10B981"/>
+  <text x="848" y="115" font-family="monospace" font-size="14" fill="#9CE9CD">100% Client-Side · Zero Credentials</text>
+  <text x="84" y="218" font-family="system-ui, sans-serif" font-size="52" font-weight="700" fill="#E6EDF3">Catch Leaky Postgres RLS</text>
+  <text x="84" y="280" font-family="system-ui, sans-serif" font-size="52" font-weight="700" fill="#38BDF8">Before Production.</text>
+  <text x="84" y="336" font-family="system-ui, sans-serif" font-size="22" fill="#8B98A9">Paste SQL migrations in your browser. Flag missing ENABLE RLS, USING (true),</text>
+  <text x="84" y="368" font-family="system-ui, sans-serif" font-size="22" fill="#8B98A9">SECURITY DEFINER search_path traps, open storage buckets, and leaked keys.</text>
+  <rect x="84" y="420" width="230" height="86" rx="10" fill="#1A222D" stroke="#243040"/>
+  <text x="106" y="454" font-family="monospace" font-size="14" font-weight="700" fill="#EF4444">CRITICAL · RLS-001</text>
+  <text x="106" y="484" font-family="monospace" font-size="15" fill="#E6EDF3">Missing ENABLE RLS</text>
+  <rect x="334" y="420" width="245" height="86" rx="10" fill="#1A222D" stroke="#243040"/>
+  <text x="356" y="454" font-family="monospace" font-size="14" font-weight="700" fill="#F59E0B">HIGH · RPC-001</text>
+  <text x="356" y="484" font-family="monospace" font-size="15" fill="#E6EDF3">search_path Hijack</text>
+  <rect x="599" y="420" width="250" height="86" rx="10" fill="#1A222D" stroke="#243040"/>
+  <text x="621" y="454" font-family="monospace" font-size="14" font-weight="700" fill="#10B981">CI · GITHUB ACTION</text>
+  <text x="621" y="484" font-family="monospace" font-size="15" fill="#E6EDF3">Fail PRs Automatically</text>
+  <text x="84" y="556" font-family="monospace" font-size="16" fill="#647386">pabloian92.github.io/supabase-rls-auditor</text>
+</svg>

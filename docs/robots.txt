@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pabloian92.github.io/supabase-rls-auditor/sitemap.xml

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supabase RLS Guard — Free In-Browser Zero-Credentials SQL &amp; Policy Auditor</title>
+  <meta name="description" content="Audit Supabase Postgres migrations and Row Level Security policies 100% locally in your browser. Zero credentials required. Flag missing ENABLE RLS, USING (true), SECURITY DEFINER search_path traps, and leaked secrets." />
+  <link rel="canonical" href="https://pabloian92.github.io/supabase-rls-auditor/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Supabase RLS Guard — Zero-Credentials In-Browser SQL Security Auditor" />
+  <meta property="og:description" content="Paste SQL migrations locally in your browser. Flag missing RLS, permissive policies, SECURITY DEFINER search_path hijacks, and exposed keys in under 2 seconds." />
+  <meta property="og:url" content="https://pabloian92.github.io/supabase-rls-auditor/" />
+  <meta property="og:image" content="https://pabloian92.github.io/supabase-rls-auditor/og-card.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://pabloian92.github.io/supabase-rls-auditor/#app",
+        "name": "Supabase RLS Guard",
+        "applicationCategory": "DeveloperApplication",
+        "applicationSubCategory": "Security Auditing",
+        "operatingSystem": "Any (web browser)",
+        "url": "https://pabloian92.github.io/supabase-rls-auditor/",
+        "codeRepository": "https://github.com/PabloIan92/supabase-rls-auditor",
+        "description": "Zero-credentials, browser-based Postgres and Supabase Row Level Security policy auditor. Your SQL never leaves your browser tab.",
+        "isAccessibleForFree": true,
+        "offers": [
+          { "@type": "Offer", "name": "Free Browser Scanner & CLI", "price": "0", "priceCurrency": "USD", "url": "https://pabloian92.github.io/supabase-rls-auditor/" },
+          { "@type": "Offer", "name": "Supabase RLS Auditor Pro CI Kit", "price": "49", "priceCurrency": "USD", "url": "https://pablian.gumroad.com/l/scdaox" },
+          { "@type": "Offer", "name": "Apify MCP Actor (Pay-Per-Event)", "price": "0.05", "priceCurrency": "USD", "url": "https://apify.com/pabloian92/mcp-supabase-rls-auditor" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does Supabase RLS Guard need database credentials or an API key?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. The scanner runs 100% client-side in your browser with CSP connect-src 'none'. No anon key, service_role key, or database URL is ever requested or transmitted." }
+          },
+          {
+            "@type": "Question",
+            "name": "What vulnerabilities does Supabase RLS Guard detect?",
+            "acceptedAnswer": { "@type": "Answer", "text": "It detects public tables without ENABLE ROW LEVEL SECURITY, always-true USING (true) / WITH CHECK (true) policies, missing TO authenticated role scoping, broad GRANTs to anon/PUBLIC, unsafe storage.objects policies, SECURITY DEFINER functions missing SET search_path or auth.uid() checks, RLS-disabling regressions, and hardcoded secrets." }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I run Supabase RLS Guard automatically in GitHub Actions CI?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. Use uses: PabloIan92/supabase-rls-auditor@v1 in your pull request workflow to audit migrations automatically and fail builds on CRITICAL findings." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#scanner">
+        <span class="brand-mark" aria-hidden="true">RL</span>
+        <span class="brand-name">Supabase RLS Guard</span>
+      </a>
+      <span class="trust-pill"><span class="trust-dot" aria-hidden="true"></span>100% Client-Side · Zero Credentials Leave Browser</span>
+      <nav class="quick-nav" aria-label="Primary navigation">
+        <a href="#scanner">Scanner</a>
+        <a href="#github-action">GitHub Action</a>
+        <a href="#guide">RLS Guide</a>
+        <a href="#offers" class="nav-cta">Pro Kit &amp; MCP</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-intro">
+      <p class="eyebrow">Static Postgres &amp; Supabase Security Instrument</p>
+      <h1>Audit Supabase RLS migrations before a leaky policy hits production.</h1>
+      <p>Paste any <code>.sql</code> migration or drop files below. Runs deterministically in your browser tab (<code>connect-src 'none'</code>) across 8 security rules with exact line numbers and copy-paste SQL fixes.</p>
+    </section>
+
+    <section id="scanner" class="workbench" aria-label="SQL RLS Audit Workbench">
+      <div class="panel">
+        <div class="panel-heading">
+          <div>
+            <h2>1. Migration SQL Input</h2>
+            <p>No signup, no database connection, no network requests.</p>
+          </div>
+          <span id="input-mode-badge" class="sample-banner">Sample Mode</span>
+        </div>
+
+        <div class="editor-shell">
+          <div class="editor-toolbar">
+            <span id="active-filename" class="editor-file">20260301_billing_invoices.sql</span>
+            <span id="line-count-label">0 lines</span>
+          </div>
+          <div class="editor-body">
+            <div id="line-numbers" class="line-numbers" aria-hidden="true">1</div>
+            <textarea id="sql-input" class="sql-editor" spellcheck="false" aria-label="Paste Postgres or Supabase SQL migration"></textarea>
+          </div>
+        </div>
+
+        <label id="sql-dropzone" class="dropzone" for="sql-file-input">
+          <span>Drop a <strong>.sql</strong> migration file here or <strong>click to load locally</strong></span>
+          <input id="sql-file-input" type="file" accept=".sql,.txt" hidden />
+        </label>
+
+        <div class="sample-row">
+          <span class="sample-label">Load fixture:</span>
+          <button type="button" class="btn-secondary sample-btn" data-sample="saasMultiTenant">Leaky SaaS Billing</button>
+          <button type="button" class="btn-secondary sample-btn" data-sample="vibeCodedAi">Vibe-Coded AI App</button>
+          <button type="button" class="btn-secondary sample-btn" data-sample="hardenedSchema">Hardened Schema (A+)</button>
+        </div>
+
+        <div class="action-row">
+          <button type="button" id="run-audit-btn" class="audit-button">Run Local Audit</button>
+          <button type="button" id="clear-sql-btn" class="btn-secondary">Clear</button>
+          <span id="status-msg" class="line-badge" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="panel" aria-live="polite">
+        <div class="panel-heading">
+          <div>
+            <h2>2. Audit Verdict &amp; SQL Fixes</h2>
+            <p id="verdict-subtitle">Deterministic static checks across tables, policies, RPCs, and secrets.</p>
+          </div>
+        </div>
+
+        <div class="score-panel">
+          <div id="score-dial" class="score-dial tone-critical">
+            <span id="score-value" class="score-num">--</span>
+            <span id="score-grade" class="score-grade">--</span>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-box stat-critical"><span>Critical</span><strong id="stat-critical">0</strong></div>
+            <div class="stat-box stat-high"><span>High</span><strong id="stat-high">0</strong></div>
+            <div class="stat-box"><span>Medium</span><strong id="stat-medium">0</strong></div>
+            <div class="stat-box stat-pass"><span>RLS Tables</span><strong id="stat-rls">0/0</strong></div>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-pills" role="tablist" aria-label="Filter findings by severity">
+            <button type="button" class="filter-button is-active" data-filter="ALL">All</button>
+            <button type="button" class="filter-button" data-filter="CRITICAL">Critical</button>
+            <button type="button" class="filter-button" data-filter="HIGH">High</button>
+            <button type="button" class="filter-button" data-filter="MEDIUM">Medium</button>
+          </div>
+          <div class="export-row">
+            <button type="button" id="copy-fixes-btn" class="btn-secondary">Copy Fix SQL</button>
+            <button type="button" id="export-md-btn" class="btn-secondary">Export MD</button>
+            <button type="button" id="export-json-btn" class="btn-secondary">Export JSON</button>
+          </div>
+        </div>
+
+        <div id="finding-list" class="finding-list"></div>
+
+        <div class="limitations-box">
+          <strong>Static Scanner Scope &amp; Limitations:</strong>
+          <ul id="limitations-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="github-action" class="section-block">
+      <p class="eyebrow">Self-Enforcing Pull Request Guardrail</p>
+      <h2>Add to GitHub Actions CI in 30 seconds</h2>
+      <p class="section-sub">Block unguarded tables and <code>SECURITY DEFINER</code> bugs automatically on every pull request.</p>
+      <div class="ci-grid">
+        <div class="panel">
+          <div class="panel-heading">
+            <div>
+              <h3>.github/workflows/supabase-rls-guard.yml</h3>
+              <p>Zero dependencies · writes full report to GitHub Job Summary</p>
+            </div>
+            <button type="button" id="copy-ci-btn" class="btn-secondary">Copy YAML</button>
+          </div>
+          <pre id="ci-yaml-block" class="code-block">name: Supabase RLS Guard
+on:
+  pull_request:
+    paths:
+      - 'supabase/migrations/**'
+      - 'src/**'
+
+jobs:
+  rls-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PabloIan92/supabase-rls-auditor@v1
+        with:
+          path: '.'
+          fail-on: 'critical'</pre>
+        </div>
+        <div class="panel">
+          <h3>Also available as CLI &amp; MCP Tool</h3>
+          <p class="section-sub">Run locally in terminal or directly from Cursor, Claude Desktop, and Windsurf agents.</p>
+          <pre class="code-block">git clone https://github.com/PabloIan92/supabase-rls-auditor
+python3 -m auditor.cli ./supabase --format md --fail-on critical</pre>
+          <p class="section-sub mt-12">Need automated agentic audits via MCP? Call the hosted Pay-Per-Event Apify Actor (<code>$0.05/audit</code>).</p>
+          <a class="cta-link" href="https://apify.com/pabloian92/mcp-supabase-rls-auditor" target="_blank" rel="noopener noreferrer">Open Apify MCP Actor →</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="offers" class="section-block">
+      <p class="eyebrow">Transparent Pricing · No Hidden Upsells</p>
+      <h2>Free in browser. Upgrade only if you want turnkey CI packs or agent APIs.</h2>
+      <p class="section-sub">Every core check in this scanner is free and open-source. Paid tiers save setup time for shipping teams.</p>
+      <div class="offer-grid">
+        <article class="offer-card">
+          <span class="offer-tag">Open Source</span>
+          <h3>Browser Scanner &amp; CLI</h3>
+          <p class="offer-price">$0 <small>/ forever</small></p>
+          <ul class="offer-list">
+            <li>8 static RLS, RPC, storage &amp; secret rules</li>
+            <li>100% client-side privacy (zero uploads)</li>
+            <li>Composite GitHub Action &amp; Markdown/JSON export</li>
+          </ul>
+          <a class="cta-link" href="https://github.com/PabloIan92/supabase-rls-auditor" target="_blank" rel="noopener noreferrer">View GitHub Repository</a>
+        </article>
+
+        <article class="offer-card is-featured">
+          <span class="offer-tag">Instant Download · Gumroad</span>
+          <h3>Supabase RLS Auditor Pro Kit</h3>
+          <p class="offer-price">$49 <small>one-time</small></p>
+          <ul class="offer-list">
+            <li>Production-tested multi-tenant RLS policy library (RBAC, orgs, storage)</li>
+            <li>Pre-wired GitHub Actions + SARIF Security Tab templates</li>
+            <li>Frontend-to-SQL orphaned <code>.rpc()</code> regression guardrail scripts</li>
+            <li>Pre-launch Supabase hardening checklist (PDF + SQL)</li>
+          </ul>
+          <a class="cta-link primary" href="https://pablian.gumroad.com/l/scdaox?utm_source=rls-guard-web&amp;utm_medium=plg" target="_blank" rel="noopener noreferrer">Get Pro Kit on Gumroad ($49) →</a>
+        </article>
+
+        <article class="offer-card">
+          <span class="offer-tag">Pay-Per-Event MCP · Apify</span>
+          <h3>Automated MCP Actor</h3>
+          <p class="offer-price">$0.05 <small>/ audit</small></p>
+          <ul class="offer-list">
+            <li>Hosted MCP endpoint for Cursor, Claude &amp; Windsurf</li>
+            <li>Structured JSON findings + remediation patches via API</li>
+            <li>No subscription — pay only per run on Apify Store</li>
+          </ul>
+          <a class="cta-link" href="https://apify.com/pabloian92/mcp-supabase-rls-auditor" target="_blank" rel="noopener noreferrer">Run MCP Actor on Apify →</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="guide" class="section-block">
+      <p class="eyebrow">Field Reference</p>
+      <h2>3 Supabase RLS traps that quietly expose production data</h2>
+      <div class="guide-grid">
+        <article class="guide-card">
+          <h3>1. Public tables without ENABLE RLS</h3>
+          <p>Every table created in <code>public</code> is exposed over PostgREST automatically. Without <code>ALTER TABLE ... ENABLE ROW LEVEL SECURITY</code>, anyone with your public anon key can read or mutate every row.</p>
+          <pre class="code-block">ALTER TABLE public.invoices
+  ENABLE ROW LEVEL SECURITY;</pre>
+        </article>
+        <article class="guide-card">
+          <h3>2. Permissive USING (true) &amp; missing TO role</h3>
+          <p>Policies written during prototyping with <code>USING (true)</code> or without <code>TO authenticated</code> default to Postgres <code>PUBLIC</code>—meaning unauthenticated <code>anon</code> requests match them too.</p>
+          <pre class="code-block">CREATE POLICY "owner_only" ON public.invoices
+  FOR SELECT TO authenticated
+  USING (user_id = auth.uid());</pre>
+        </article>
+        <article class="guide-card">
+          <h3>3. SECURITY DEFINER search_path hijacking</h3>
+          <p>Postgres functions declared <code>SECURITY DEFINER</code> run with owner privileges. Always pin <code>SET search_path = public, pg_temp</code> and verify <code>auth.uid()</code> inside the body.</p>
+          <pre class="code-block">CREATE FUNCTION public.pay_inv(id uuid)
+RETURNS void LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp AS $$ ...</pre>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Supabase RLS Guard · Open-source static auditor by <a href="https://github.com/PabloIan92" target="_blank" rel="noopener noreferrer">PabloIan92</a></span>
+      <span>Also see: <a href="https://pabloian92.github.io/n8n-production-blueprints/">n8n Production Readiness &amp; Webhook DLQ Auditor</a></span>
+    </div>
+  </footer>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

@@ -1,8 +1,22 @@
-# Supabase RLS & Vibe-Code Security Auditor
+# Supabase RLS Guard — In-Browser Scanner, CLI & GitHub Action
 
-A small, dependency-free security check for Supabase projects. It reads SQL migrations and client source files, then reports common access-control mistakes and exposed credentials with locations and concrete fixes.
+> **Try it live (100% in-browser, zero credentials):** https://pabloian92.github.io/supabase-rls-auditor/
 
-## Quickstart
+A zero-dependency security check for Supabase Postgres migrations and client code. Audit SQL locally in your browser tab (`connect-src 'none'`), via Python CLI, in GitHub Actions PR gates, or via MCP for AI coding agents.
+
+### Add to GitHub Actions (30 seconds)
+```yaml
+- uses: PabloIan92/supabase-rls-auditor@v1
+  with:
+    path: '.'
+    fail-on: 'critical'
+```
+
+### Related Production Packs & MCP
+- **Pro CI Guardrail & Multi-Tenant RLS Pack ($49):** https://pablian.gumroad.com/l/scdaox
+- **Hosted Apify MCP Actor ($0.05/audit for Cursor/Claude/Windsurf):** https://apify.com/pabloian92/mcp-supabase-rls-auditor
+
+## Quickstart (Python CLI)
 
 Requires Python 3.11 or newer. The scanner and CLI use only the Python standard library.
 
