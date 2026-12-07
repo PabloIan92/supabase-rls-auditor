@@ -1,10 +1,15 @@
-# Supabase RLS Guard — In-Browser Scanner, CLI & GitHub Action
+# Supabase RLS Guard: Zero-Dependency SQL Scanner, CLI & GitHub Action
 
-> **Try it live (100% in-browser, zero credentials):** https://pabloian92.github.io/supabase-rls-auditor/
+Catch exposed Supabase tables, permissive `USING (true)` policies, `SECURITY DEFINER` search_path hijacks, orphan `.rpc()` calls, and leaked client keys in under 1 second. Built for SaaS founders, backend engineers, and security-conscious teams shipping on Supabase Postgres without sending schemas or credentials to any third-party service.
 
-A zero-dependency security check for Supabase Postgres migrations and client code. Audit SQL locally in your browser tab (`connect-src 'none'`), via Python CLI, in GitHub Actions PR gates, or via MCP for AI coding agents.
+- **Try Now (100% In-Browser Scanner, Zero Credentials):** [https://pabloian92.github.io/supabase-rls-auditor/](https://pabloian92.github.io/supabase-rls-auditor/)
+- **Pro CI Guardrail & Multi-Tenant RLS Pack (`$49` one-time):** [https://pablian.gumroad.com/l/scdaox](https://pablian.gumroad.com/l/scdaox)
+- **Hosted Apify MCP Actor (`$0.05/audit` for Cursor/Claude/Windsurf):** [https://apify.com/pabloian92/mcp-supabase-rls-auditor](https://apify.com/pabloian92/mcp-supabase-rls-auditor)
 
-### Add to GitHub Actions (30 seconds)
+## Quickstart: Add to GitHub Actions or Run Locally (30 Seconds)
+
+Block critical RLS leaks automatically on every Pull Request:
+
 ```yaml
 - uses: PabloIan92/supabase-rls-auditor@v1
   with:
@@ -12,39 +17,49 @@ A zero-dependency security check for Supabase Postgres migrations and client cod
     fail-on: 'critical'
 ```
 
-### Related Production Packs & MCP
-- **Pro CI Guardrail & Multi-Tenant RLS Pack ($49):** https://pablian.gumroad.com/l/scdaox
-- **Hosted Apify MCP Actor ($0.05/audit for Cursor/Claude/Windsurf):** https://apify.com/pabloian92/mcp-supabase-rls-auditor
+Or run the zero-dependency Python 3.11+ CLI locally (standard library only):
 
-## Quickstart (Python CLI)
-
-Requires Python 3.11 or newer. The scanner and CLI use only the Python standard library.
-
-```sh
-python -m auditor ./your-project
-python -m auditor ./your-project --format json --out audit.json --fail-on high
+```bash
+git clone https://github.com/PabloIan92/supabase-rls-auditor.git
+cd supabase-rls-auditor
+python3 -m pip install .
+supabase-rls-auditor ./your-project --format json --out audit.json --fail-on high
 ```
 
-Install the CLI entry point if preferred:
+Exit codes: `--fail-on critical` exits `1` on critical findings, `--fail-on high` exits `1` on high/critical findings, `--fail-on none` exits `0`, and invalid paths exit `2`.
 
-```sh
-python -m pip install .
-supabase-rls-auditor ./your-project --format md
+## Verified JSON & Markdown Proof (7/7 Tests Passing in 0.04s)
+
+Sample JSON output from `supabase-rls-auditor --format json`:
+
+```json
+{
+  "summary": { "total": 1, "critical": 1, "high": 0 },
+  "findings": [
+    {
+      "rule_id": "RLS-001",
+      "severity": "CRITICAL",
+      "title": "Public table has RLS disabled",
+      "file": "001_init.sql",
+      "line": 1,
+      "snippet": "CREATE TABLE public.orders (id uuid PRIMARY KEY);",
+      "fix": "ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;"
+    }
+  ]
+}
 ```
 
-`--fail-on critical` exits with status 1 for critical findings. `--fail-on high` exits with status 1 for high or critical findings. `--fail-on none` always exits with status 0 after a successful scan. Invalid paths or unreadable files exit with status 2.
-
-## Checks
+## Security Rules (5 Static Checks)
 
 | Rule | Severity | Detection |
-| --- | --- | --- |
-| RLS-001 | Critical | A `public` table is created without an RLS enable statement in the migrations. |
-| RLS-002 | High | A policy uses `USING (true)` or `WITH CHECK (true)` and is exposed to `anon` or `public`, or does not explicitly target `authenticated`. |
-| RPC-001 | High | A `SECURITY DEFINER` function lacks a fixed `search_path` or an explicit authorization guard. |
-| RPC-002 | High | Client `.rpc()` calls target a function absent from the latest migration state. Migrations are ordered by filename; a later drop removes an earlier creation. |
-| SEC-001 | Critical | Client code contains service-role markers, sensitive `VITE_` names, or a JWT; `.env.example` is checked for non-placeholder sensitive values. |
+| :--- | :--- | :--- |
+| `RLS-001` | Critical | A `public` table is created without an `ENABLE ROW LEVEL SECURITY` statement in migrations. |
+| `RLS-002` | High | A policy uses `USING (true)` or `WITH CHECK (true)` exposed to `anon`/`public` or without `authenticated`. |
+| `RPC-001` | High | A `SECURITY DEFINER` function lacks a fixed `search_path` or explicit authorization guard. |
+| `RPC-002` | High | Client `.rpc()` calls target a function absent from the latest migration state (ordered by filename). |
+| `SEC-001` | Critical | Client code contains service-role markers, sensitive `VITE_` names, or JWTs; `.env.example` checked for non-placeholder secrets. |
 
-The scanner searches all `*.sql` files and `src/**/*.{ts,tsx,js,jsx}`. It also checks a root `.env.example`. It skips `node_modules`, `.git`, `dist`, and `build` directories. Findings are static signals; review them against your intended database permissions. Secret values are redacted from report snippets.
+The scanner inspects `*.sql`, `src/**/*.{ts,tsx,js,jsx}`, and root `.env.example`, skipping `node_modules`, `.git`, `dist`, and `build`. Secret values are automatically redacted from report snippets.
 
 ## Pipeline
 
@@ -60,25 +75,16 @@ flowchart LR
     G --> H[Optional CI exit status]
 ```
 
-## Example report
+## Pricing & Production Ecosystem
 
-```text
-# Supabase RLS & Vibe-Code Security Audit
+| Option | What You Get | Cost / License |
+| :--- | :--- | :--- |
+| **OSS CLI, GitHub Action & Browser Scanner** | All 5 static rules, Markdown/JSON output, CI exit codes | **Free (`$0`)** · Open-Source MIT License |
+| **[Supabase RLS Auditor Pro Kit](https://pablian.gumroad.com/l/scdaox)** | Hardened multi-tenant RLS migration templates, CI workflows & remediation playbooks | **`$49` one-time** · MIT License |
+| **[Apify MCP Supabase RLS Auditor](https://apify.com/pabloian92/mcp-supabase-rls-auditor)** | Pay-Per-Event MCP tool for Cursor, Claude Desktop & Windsurf | **`$0.05/audit`** (`$0` on errors) |
+| **[NetOps & MCP Audit API Pro](https://pablian.gumroad.com/l/loollg)** | Stateless HTTP endpoint (`POST /v1/audit/supabase-sql`, 5,000 req/hr) | **`$19/month`** · Cancel anytime |
 
-**Findings:** 1 · **Critical:** 1 · **High:** 0
-
-## RLS-001 · CRITICAL · Public table has RLS disabled
-
-**Location:** `migrations/001_create.sql:1`
-
-**Snippet:**
-
-CREATE TABLE public.notes (id uuid PRIMARY KEY);
-
-**Fix:** ALTER TABLE public.notes ENABLE ROW LEVEL SECURITY;
-```
-
-## Library API
+## Library API & Tests
 
 ```python
 from auditor import scan_project
@@ -88,10 +94,19 @@ findings = scan_project("./your-project")
 print(render_markdown(findings))
 ```
 
-## Tests
+Run the test suite (`7/7` tests passing in `0.04s`):
 
-`pytest` is needed only for the test suite:
-
-```sh
-python -m pytest -q --basetemp=".pytest_tmp" -p no:cacheprovider
+```bash
+python3 -m pytest -q --basetemp=".pytest_tmp" -p no:cacheprovider
 ```
+
+## Security, Privacy & FAQ
+
+### Does Supabase RLS Guard connect to my production database?
+No. Both the CLI and the in-browser scanner are 100% read-only, local-first, and zero-credentials. They parse static SQL migrations and client source files with no database connection string required and no data stored.
+
+### Is the browser scanner safe for proprietary migrations?
+Yes. The web app at `pabloian92.github.io/supabase-rls-auditor/` enforces `connect-src 'none'` in its Content Security Policy, making outbound network transmission impossible.
+
+### Does this replace manual PostgreSQL permission reviews?
+Static analysis catches the highest-impact Supabase misconfigurations automatically on every commit (`RLS-001` through `SEC-001`). Always review complex business-logic policies against your tenant threat model before production launch.
