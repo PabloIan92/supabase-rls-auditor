@@ -1,3 +1,6 @@
+![MIT License](https://img.shields.io/badge/License-MIT-yellow.svg)
+![Supabase RLS Audits](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/PabloIan92/supabase-rls-auditor/main/usage-badge.json&label=RLS%20Audits)
+
 # Supabase RLS Guard: Zero-Dependency SQL Scanner, CLI & GitHub Action
 
 Catch exposed Supabase tables, permissive `USING (true)` policies, `SECURITY DEFINER` search_path hijacks, orphan `.rpc()` calls, and leaked client keys in under 1 second. Built for SaaS founders, backend engineers, and security-conscious teams shipping on Supabase Postgres without sending schemas or credentials to any third-party service.
@@ -5,6 +8,11 @@ Catch exposed Supabase tables, permissive `USING (true)` policies, `SECURITY DEF
 - **Try Now (100% In-Browser Scanner, Zero Credentials):** [https://pabloian92.github.io/supabase-rls-auditor/](https://pabloian92.github.io/supabase-rls-auditor/)
 - **Pro CI Guardrail & Multi-Tenant RLS Pack (`$49` one-time):** [https://pablian.gumroad.com/l/scdaox](https://pablian.gumroad.com/l/scdaox)
 - **Hosted Apify MCP Actor (`$0.05/audit` for Cursor/Claude/Windsurf):** [https://apify.com/pabloian92/mcp-supabase-rls-auditor](https://apify.com/pabloian92/mcp-supabase-rls-auditor)
+
+## Open-core vs Managed Hosting
+
+> **MCP Server = OSS (MIT)** — El código del servidor MCP es 100% open source bajo MIT.
+> **Apify Standby = Managed Hosting Opcional** — Despliegue gestionado en Apify (pay-per-event $0.05/ejecución) para quien no quiera self-host.
 
 ## Quickstart: Add to GitHub Actions or Run Locally (30 Seconds)
 
@@ -77,6 +85,9 @@ flowchart LR
 
 ## Pricing & Production Ecosystem
 
+[!NOTE]
+> This project is **open-core**: the CLI, GitHub Action, and in-browser scanner are free and MIT-licensed. The Apify-hosted MCP actor is an optional managed service for teams that prefer not to self-host.
+
 | Option | What You Get | Cost / License |
 | :--- | :--- | :--- |
 | **OSS CLI, GitHub Action & Browser Scanner** | All 5 static rules, Markdown/JSON output, CI exit codes | **Free (`$0`)** · Open-Source MIT License |
@@ -110,3 +121,7 @@ Yes. The web app at `pabloian92.github.io/supabase-rls-auditor/` enforces `conne
 
 ### Does this replace manual PostgreSQL permission reviews?
 Static analysis catches the highest-impact Supabase misconfigurations automatically on every commit (`RLS-001` through `SEC-001`). Always review complex business-logic policies against your tenant threat model before production launch.
+
+---
+
+**License:** [MIT](LICENSE) · **Issues:** [GitHub Issues](https://github.com/PabloIan92/supabase-rls-auditor/issues) · **Apify Store:** [mcp-supabase-rls-auditor](https://apify.com/pabloian92/mcp-supabase-rls-auditor)
