@@ -2,9 +2,8 @@ name: Update Usage Badge
 
 on:
   schedule:
-    # Runs every hour at minute 5
-    - cron: '5 * * * *'
-  workflow_dispatch: {}
+    - cron: '5 * * * *'  # Every hour at minute 5
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -13,74 +12,71 @@ jobs:
   update-badge:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: true
 
-      - name: Set up Python
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
-          pip install apify-client requests
+          pip install apify-client requests --quiet
 
-      - name: Fetch audit count from Apify
-        id: fetch-count
+      - name: Fetch Apify runs and compute audits
+        id: fetch
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
         run: |
-          python << 'EOF'
-          import os
-          import json
+          python3 << 'PYEOF'
+          import os, json, sys
           from apify_client import ApifyClient
 
-          client = ApifyClient(os.getenv("APIFY_TOKEN"))
-          # Actor ID: pabloian92/mcp-supabase-rls-auditor
-          actor = client.actor("pabloian92/mcp-supabase-rls-auditor")
-          
-          # Get all runs (paginate if needed)
-          runs = actor.runs().list(limit=1000).items
-          total_audits = sum(
-              r.get("stats", {}).get("output", {}).get("auditsCompleted", 0)
-              for r in runs
-              if r.get("status") == "SUCCEEDED"
-          )
-          
-          # Also fetch from Gumroad if desired (optional)
-          # gumroad_sales = ...
-          # total_audits += gumroad_sales
-          
-          print(f"total={total_audits}")
-          with open(os.getenv("GITHUB_OUTPUT"), "a") as f:
-              f.write(f"total={total_audits}\n")
-          EOF
+          token = os.environ['APIFY_TOKEN']
+          client = ApifyClient(token)
 
-      - name: Generate badge JSON
-        run: |
-          TOTAL="${{ steps.fetch-count.outputs.total }}"
-          cat > usage-badge.json << EOF
-          {
+          actor_id = 'pabloian92/mcp-supabase-rls-auditor'
+          total_audits = 0
+
+          try:
+            runs = client.actor(actor_id).runs().list(status='SUCCEEDED', limit=1000)
+            for run in runs.items:
+              stats = run.get('stats', {})
+              output = stats.get('output', {})
+              audits = output.get('auditsCompleted', 0)
+              if isinstance(audits, int):
+                total_audits += audits
+          except Exception as e:
+            print(f"Error fetching runs: {e}", file=sys.stderr)
+            sys.exit(1)
+
+          badge_data = {
             "schemaVersion": 1,
             "label": "RLS Audits",
-            "message": "$(printf "%'d" $TOTAL)",
-            "color": "blue",
-            "labelColor": "555",
-            "cacheSeconds": 3600
+            "message": str(total_audits),
+            "color": "0ea5e9",
+            "labelColor": "0f172a"
           }
-          EOF
-          cat usage-badge.json
+
+          with open('usage-badge.json', 'w') as f:
+            json.dump(badge_data, f)
+
+          print(f"Total audits: {total_audits}")
+          print(f"Badge data: {json.dumps(badge_data)}")
+          PYEOF
 
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
           if ! git diff --quiet usage-badge.json; then
             git add usage-badge.json
-            git commit -m "chore: update usage badge ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git commit -m "chore: update RLS audits badge [skip ci]"
             git push
           else
-            echo "No change in audit count"
+            echo "No changes to badge"
           fi
