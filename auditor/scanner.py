@@ -187,7 +187,10 @@ def scan_project(target: str | Path) -> list[Finding]:
     functions: set[str] = set()
 
     for path in sql_files:
-        text = path.read_text(encoding="utf-8-sig", errors="replace")
+        try:
+            text = path.read_text(encoding="utf-8-sig", errors="replace")
+        except (OSError, UnicodeError):
+            continue
         for start, statement in _sql_statements(text):
             for match in TABLE_CREATE.finditer(statement):
                 tables.append((path, text, start + match.start(), _name(match.group(1))))
@@ -218,7 +221,10 @@ def scan_project(target: str | Path) -> list[Finding]:
             findings.append(_finding("RLS-001", path, root, text, offset, name=name.rsplit(".", 1)[-1]))
 
     for path in client_files:
-        text = path.read_text(encoding="utf-8-sig", errors="replace")
+        try:
+            text = path.read_text(encoding="utf-8-sig", errors="replace")
+        except (OSError, UnicodeError):
+            continue
         for offset in _secret_offsets(text, path.name == ".env.example"):
             findings.append(_finding("SEC-001", path, root, text, offset))
         if path.name != ".env.example":
