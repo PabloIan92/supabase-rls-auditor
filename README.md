@@ -111,7 +111,7 @@ Run the test suite (`7/7` tests passing in `0.04s`):
 python3 -m pytest -q --basetemp=".pytest_tmp" -p no:cacheprovider
 ```
 
-## Security, Privacy & FAQ
+## FAQ
 
 ### Does Supabase RLS Guard connect to my production database?
 No. Both the CLI and the in-browser scanner are 100% read-only, local-first, and zero-credentials. They parse static SQL migrations and client source files with no database connection string required and no data stored.
